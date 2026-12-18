@@ -1,62 +1,65 @@
 :orphan:
 
-#######################
-AN0XXXX: app_note_title
-#######################
+########################################
+AN02064: MCP board control over USB
+########################################
 
 :vendor: XMOS
 :version: 1.0.0
 :scope: Example
-:description: <BRIEF DESCRIPTION OF APP NOTE>
-:category: <[Voice | Audio | Vision | General Purpose | Networking | Core & system]>
-:keywords: <LIST OF KEYWORDS HERE>
-:hardware: <LIST OF SUPPORTED BOARDS HERE>
-
-HOW TO USE THIS TEMPLATE:
-
-⚠️ DO NOT FORK THIS REPO!
-
-#. Click "Use this template" ⬆️
-
-#. Set owner to your username
-
-#. Enter an app note number and description (should match the title) and click "Create repository"
-
-#. A github action will run in the new repo to customise/rename files and tidy up
-
-#. Transfer ownership of the new repo to the xmosnotes organisation (via the "Settings" tab)
-
-#. For keywords and hardware metadata options, see the following CSV files in the infr_apps repo:
-
-   * https://github.com/xmos/infr_apps/blob/develop/lib/python/metadata/metadata_all_keywords.csv
-   * https://github.com/xmos/infr_apps/blob/develop/lib/python/metadata/metadata_an_hardware.csv
-
-THIS MESSAGE WILL SELF DESTRUCT IN THE NEW REPO
+:description: Board control using the Model Context Protocol over USB CDC-NCM
+:category: General purpose
+:keywords: USB, Ethernet
+:hardware: XK-EVK-XU316
 
 *******
 Summary
 *******
 
-<OVERVIEW OF APP NOTE HERE - DISPLAYED ON APP NOTE LANDING PAGE>
+The Model Context Protocol (MCP) gives applications, including AI assistants,
+a standard way to discover and call tools. This application note shows how
+the XK-EVK-XU316 can offer tools directly over USB, so a compatible host
+client can read board state and switch an LED without implementing a
+board-specific protocol.
+
+The USB transport and board I/O are included in ``app_an02064/src/transport`` as
+an unmodified source snapshot from AN02062 commit
+``d5a355e5d2149d5542fa65851d2edf0ba10b26e0``.
 
 ********
 Features
 ********
 
-* Feature 1
-* Feature 1
+* A Streamable HTTP MCP endpoint at ``http://169.254.85.85/mcp`` over the
+  CDC-NCM link, using protocol revision ``2026-07-28``.
+* ``get_state`` to read the LEDs and push buttons.
+* ``set_led`` to set one LED without changing the others.
+* A Python client walkthrough for discovery, reading state, and switching an LED.
 
 ************
 Known issues
 ************
 
-* None
+* Discovery and LED control over USB were verified on macOS with the official
+  Python MCP SDK. This example has not been verified on Windows or Linux.
+* The example uses fixed network addresses. Connect only one board running
+  this example at a time.
+* The endpoint is intended for a directly attached USB demo. It has no TLS,
+  authentication, browser clients, or SSE streams.
+* The draft pins ``lib_uip`` at commit ``cf7a315``. Update to the release
+  tag before publishing.
 
 ****************
 Development repo
 ****************
 
-* `an0xxxx <https://www.github.com/xmosnotes/an0xxxx>`_ (https://www.github.com/xmosnotes/an0xxxx)
+* `AN02064 <https://github.com/xmosnotes/an02064>`_.
+
+************************
+Host system requirements
+************************
+
+* Python 3.10 or later for the host client and tests.
 
 **************
 Required tools
@@ -68,19 +71,27 @@ Required tools
 Required libraries (dependencies)
 *********************************
 
-* `lib_abc <https://www.xmos.com/libraries/lib_abc>`_ (https://www.xmos.com/libraries/lib_abc)
-* `lib_def <https://www.xmos.com/libraries/lib_def>`_ (https://www.xmos.com/libraries/lib_def)
+* `lib_xud <https://www.xmos.com/libraries/lib_xud>`_.
+* `lib_logging <https://www.xmos.com/libraries/lib_logging>`_.
+* `lib_xassert <https://www.xmos.com/libraries/lib_xassert>`_.
+* `lib_uip <https://github.com/xmos/lib_uip>`_.
+
+Third-party code
+----------------
+
+* Upstream project: `FreeRTOS coreJSON <https://github.com/FreeRTOS/coreJSON>`_.
+* Upstream version: ``v3.3.1``.
+* Location: ``third_party/coreJSON`` (pinned Git submodule, unmodified).
+* Licence: ``third_party/coreJSON/LICENSE`` (MIT).
 
 *************************
 Related application notes
 *************************
 
-* `AN00000 - an00000 title <https://www.xmos.com/application-notes/an00000>`_
-* `AN00001 - an00001 title <https://www.xmos.com/application-notes/an00001>`_
+* None
 
 *******
 Support
 *******
 
-This package is supported by XMOS Ltd. Issues can be raised against the software at
-`www.xmos.com/support <https://www.xmos.com/support>`_ or using GitHub `issues <https://github.com/xmosnotes/an0xxxx/issues>`_.
+See the `XMOS support website <https://www.xmos.com/support>`_.

@@ -2,3 +2,6 @@
 **LICENSE.rst
 **CHANGELOG.rst
 **AGENTS.md
+third_party/**
+.pytest_cache/**
+.venv/**
