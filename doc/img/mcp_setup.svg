@@ -1,42 +1,81 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="314" viewBox="0 0 800 314"
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="374" viewBox="0 0 880 374"
      font-family="Helvetica, Arial, sans-serif">
   <title>MCP board control over USB</title>
   <desc>A model is optional and communicates with the host agent. The host makes MCP requests to the XK-EVK-XU316 over USB CDC-NCM.</desc>
   <defs>
-    <marker id="usb-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+    <linearGradient id="xmos-accent">
+      <stop stop-color="#1399db"/>
+      <stop offset="1" stop-color="#b8e720"/>
+    </linearGradient>
+    <linearGradient id="usb-link" gradientUnits="userSpaceOnUse" x1="325" x2="555">
+      <stop stop-color="#1399db"/>
+      <stop offset="1" stop-color="#b8e720"/>
+    </linearGradient>
+    <marker id="host-arrow" viewBox="0 0 10 10" refX="9" refY="5"
             markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#006a99"/>
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1399db"/>
+    </marker>
+    <marker id="board-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#b8e720"/>
     </marker>
     <marker id="model-arrow" viewBox="0 0 10 10" refX="9" refY="5"
-            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#64717a"/>
+            markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#a5abb0"/>
     </marker>
   </defs>
-  <rect width="800" height="314" fill="#fff"/>
 
-  <rect x="28" y="12" width="260" height="62" rx="10" fill="#f3f5f6" stroke="#87949b"/>
-  <text x="48" y="37" font-size="18" font-weight="bold" fill="#15222a">AI model (optional)</text>
-  <text x="48" y="59" font-size="15" fill="#43535c">Local or hosted</text>
-  <path d="M158 81 V136" stroke="#64717a" stroke-width="2" stroke-dasharray="5 4"
-        marker-start="url(#model-arrow)" marker-end="url(#model-arrow)"/>
-  <text x="174" y="114" font-size="15" fill="#43535c">Prompts and tool results</text>
+  <rect width="880" height="374" rx="18" fill="#17181a"/>
+  <rect x="28" y="20" width="824" height="4" rx="2" fill="url(#xmos-accent)"/>
+  <text x="28" y="58" font-size="25" font-weight="bold" fill="#fff">MCP over USB</text>
+  <text x="852" y="57" text-anchor="end" font-size="16" font-weight="bold"
+        letter-spacing="2" fill="#b8e720">AN02064</text>
 
-  <rect x="18" y="144" width="280" height="150" rx="12" fill="#f3f8fb" stroke="#8fb5c6"/>
-  <text x="38" y="176" font-size="21" font-weight="bold" fill="#15222a">Host computer</text>
-  <text x="38" y="210" font-size="17" fill="#203842">Python client or MCP Inspector</text>
-  <text x="38" y="235" font-size="17" fill="#203842">or an AI agent</text>
-  <text x="38" y="270" font-size="15" fill="#43535c">Discovers and calls tools</text>
+  <g>
+    <rect x="28" y="77" width="284" height="67" rx="10" fill="#25272a" stroke="#5f676b"/>
+    <text x="46" y="105" font-size="19" font-weight="bold" fill="#fff">AI model</text>
+    <text x="46" y="128" font-size="16" fill="#d1d3d4">Local or hosted</text>
+    <rect x="214" y="94" width="80" height="23" rx="11.5" fill="#36393d"/>
+    <text x="254" y="110" text-anchor="middle" font-size="12" font-weight="bold"
+          letter-spacing=".8" fill="#d1d3d4">OPTIONAL</text>
+    <path d="M170 150 V184" stroke="#a5abb0" stroke-width="2" stroke-dasharray="4 4"
+          marker-start="url(#model-arrow)" marker-end="url(#model-arrow)"/>
+    <text x="185" y="173" font-size="15" fill="#d1d3d4">Prompts and tool results</text>
+  </g>
 
-  <path d="M310 221 H492" stroke="#006a99" stroke-width="2.5"
-        marker-start="url(#usb-arrow)" marker-end="url(#usb-arrow)"/>
-  <text x="401" y="205" text-anchor="middle" font-size="16" font-weight="bold" fill="#00577e">Streamable HTTP</text>
-  <text x="401" y="248" text-anchor="middle" font-size="15" fill="#43535c">Ethernet over USB</text>
-  <text x="401" y="270" text-anchor="middle" font-size="15" fill="#43535c">(CDC-NCM)</text>
+  <g>
+    <rect x="28" y="192" width="284" height="154" rx="12" fill="#25272a" stroke="#1399db"/>
+    <text x="46" y="219" font-size="14" font-weight="bold" letter-spacing="1.2"
+          fill="#44bbf1">MCP CLIENT</text>
+    <text x="46" y="251" font-size="23" font-weight="bold" fill="#fff">Host computer</text>
+    <path d="M268 221 H292 V237 H268 Z M263 242 H297" fill="none" stroke="#44bbf1"
+          stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <path d="M46 263 H294" stroke="#454b4e"/>
+    <text x="46" y="289" font-size="16" fill="#d1d3d4">Python client, MCP Inspector,</text>
+    <text x="46" y="314" font-size="16" fill="#d1d3d4">or an AI agent</text>
+  </g>
 
-  <rect x="504" y="144" width="278" height="150" rx="12" fill="#f5f9e9" stroke="#9aaf65"/>
-  <text x="524" y="176" font-size="21" font-weight="bold" fill="#15222a">XK-EVK-XU316</text>
-  <text x="524" y="210" font-size="17" fill="#203842">MCP server at <tspan font-family="monospace">/mcp</tspan></text>
-  <text x="524" y="237" font-family="monospace" font-size="16" fill="#203842">get_state, set_led</text>
-  <text x="524" y="270" font-size="15" fill="#43535c">LEDs and push buttons</text>
+  <g text-anchor="middle">
+    <text x="440" y="249" font-size="18" font-weight="bold" fill="#fff">Streamable HTTP</text>
+    <path d="M325 268 H555" stroke="url(#usb-link)" stroke-width="3"
+          marker-start="url(#host-arrow)" marker-end="url(#board-arrow)"/>
+    <text x="440" y="295" font-size="16" fill="#d1d3d4">Ethernet over USB</text>
+    <rect x="384" y="306" width="112" height="24" rx="12" fill="#303628"/>
+    <text x="440" y="323" font-size="13" font-weight="bold" letter-spacing="1"
+          fill="#b8e720">CDC-NCM</text>
+  </g>
+
+  <g>
+    <rect x="568" y="192" width="284" height="154" rx="12" fill="#25272a" stroke="#b8e720"/>
+    <text x="586" y="219" font-size="14" font-weight="bold" letter-spacing="1.2"
+          fill="#b8e720">MCP SERVER</text>
+    <text x="586" y="251" font-size="23" font-weight="bold" fill="#fff">XK-EVK-XU316</text>
+    <rect x="776" y="228" width="58" height="27" rx="6" fill="#b8e720"/>
+    <text x="805" y="247" text-anchor="middle" font-family="monospace" font-size="16"
+          font-weight="bold" fill="#17181a">/mcp</text>
+    <path d="M586 263 H834" stroke="#454b4e"/>
+    <text x="586" y="289" font-family="monospace" font-size="16" fill="#e5f4b2">get_state, set_led</text>
+    <text x="586" y="314" font-size="16" fill="#d1d3d4">LEDs and push buttons</text>
+  </g>
 </svg>

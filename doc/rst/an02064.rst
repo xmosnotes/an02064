@@ -157,10 +157,41 @@ Inspecting the tools with MCP Inspector
 =======================================
 
 The `MCP Inspector <https://github.com/modelcontextprotocol/inspector>`_ can
-list and call the board's tools without a model. With Node.js and npm
-installed on the USB host, run the following commands. This example uses
-Inspector 2.20.0 with Node.js 22.23.4; ``--protocol-era modern`` selects the
-MCP revision used by the firmware.
+list and call the board's tools without a model. Run it on the host connected
+to the board by USB. The examples below use Inspector 2.20.0 with Node.js
+22.23.4 and npm. The ``--protocol-era modern`` option selects the MCP revision
+used by the firmware.
+
+Web interface
+-------------
+
+Start the Inspector with the board's endpoint preconfigured:
+
+.. code-block:: console
+
+    npx @modelcontextprotocol/inspector@2.20.0 --web --server-url http://169.254.85.85/mcp --transport http --protocol-era modern
+
+Open the local Inspector URL printed in the terminal and leave the process
+running. The Inspector serves the web interface on the host computer; it
+connects to the board using Streamable HTTP.
+
+#. In **Servers**, turn on the connection switch next to the board's URL.
+#. Open **Tools**, select ``get_state``, then click **Execute Tool**.
+   The **Results** pane shows the LED and button masks.
+#. Select ``set_led``, enter ``2`` in the **led** field, check **on**,
+   and click **Execute Tool**. LED 2 should light and bit 2 of the LED
+   mask should be set. Run ``get_state`` again to read back the state.
+
+.. figure:: ../img/inspector_tools.*
+   :alt: MCP Inspector Tools view with set_led selected, led set to 2, on checked, and LED mask 4 shown in the Results pane.
+   :align: center
+
+   The Inspector after calling ``set_led`` with simulated board I/O.
+
+Command line
+------------
+
+To list the tools from a terminal:
 
 .. code-block:: console
 
