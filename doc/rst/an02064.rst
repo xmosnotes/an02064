@@ -1,0 +1,331 @@
+########################################
+AN02064: MCP board control over USB
+########################################
+
+************
+Introduction
+************
+
+The `Model Context Protocol (MCP) <https://modelcontextprotocol.io/>`_ is an
+open standard for connecting applications, including AI assistants, to
+external tools. A tool is a named operation that a client can call. An MCP
+server describes the tools it offers, what each one does, and which arguments
+it accepts. A compatible client can discover and call those tools through
+the same interface it uses for other MCP servers.
+
+For embedded devices, that means a test script or an AI assistant can read
+device state and change exposed settings without implementing a proprietary
+device protocol. This example uses two simple board controls: ``get_state``
+reads the LEDs and push buttons, and ``set_led`` sets one LED. The same
+approach could expose controls such as gain or mute on an audio device.
+
+In this example the XK-EVK-XU316 runs the MCP server, and the supplied Python
+client runs on the host. The walkthrough calls the tools directly; it
+requires neither an AI model nor a host-side USB bridge.
+
+The firmware uses the USB CDC Network Control Model (CDC-NCM) class to carry
+Ethernet frames over USB. The board appears to the host as a USB Ethernet
+adapter. DHCP configures the host-side link, and the client sends Streamable
+HTTP requests to ``http://169.254.85.85/mcp``. If mDNS is available, the
+equivalent URL is ``http://xmos-ncm.local/mcp``.
+
+.. figure:: ../img/mcp_setup.*
+   :alt: A client on the USB host sends MCP requests to the board over CDC-NCM. An AI agent can also exchange prompts and tool results with a model.
+   :align: center
+
+   The client and board communicate over the USB network link. When using an
+   agent, the agent talks to the model separately.
+
+Accessing the application note
+==============================
+
+Download the AN02064 software ZIP package from the
+`XMOS application notes page <https://www.xmos.com/application-notes/>`_ and
+extract it to a working directory. The package includes the firmware
+dependencies and the host client. The client walkthrough installs the
+client's Python dependencies separately.
+
+If you are building from Git, run
+``git submodule update --init third_party/coreJSON`` from the ``an02064``
+repository root before configuring the build.
+
+*******************
+Example application
+*******************
+
+Building the example
+====================
+
+Install the `XMOS XTC Tools <https://www.xmos.com/software-tools/>`_ version
+specified in the accompanying ``README.rst``. Follow the
+`installation guide <https://xmos.com/xtc-install-guide>`_, including
+`installation of prerequisite tools <https://www.xmos.com/documentation/XM-014363-PC/html/installation/install-configure/install-tools/install_prerequisites.html>`_.
+
+The example uses `xcommon-cmake <https://www.xmos.com/file/xcommon-cmake-documentation/?version=latest>`_,
+the XTC Tools build system based on CMake.
+From an XTC command prompt in the directory containing ``an02064``,
+configure the build::
+
+    cd an02064
+    cd app_an02064
+    cmake -G "Unix Makefiles" -B build
+
+If an XMOS library dependency is missing, xcommon-cmake fetches it during
+configuration. Then build the application binary::
+
+    xmake -j -C build
+
+The build generates ``app_an02064.xe`` in the ``bin`` directory under
+``app_an02064``. For subsequent builds, run ``xmake`` again; it reruns CMake
+if the build files have changed.
+
+Running the example
+===================
+
+Connect the board's **DEBUG** USB receptacle for loading the program and
+connect its **USB** receptacle to the host that will run the MCP client.
+Use ``xrun --xscope`` to load the program into RAM and see its console messages.
+
+.. tab:: Windows
+
+    From an XTC command prompt in ``an02064\app_an02064``, run:
+
+    .. code-block:: console
+
+        xrun --xscope .\bin\app_an02064.xe
+
+    To program the board's flash for standalone execution, use:
+
+    .. code-block:: console
+
+        xflash .\bin\app_an02064.xe
+
+.. tab:: macOS and Linux
+
+    From an XTC command prompt in ``an02064/app_an02064``, run:
+
+    .. code-block:: console
+
+        xrun --xscope ./bin/app_an02064.xe
+
+    To program the board's flash for standalone execution, use:
+
+    .. code-block:: console
+
+        xflash ./bin/app_an02064.xe
+
+Connecting the host
+===================
+
+Leave the USB Ethernet adapter set to obtain its IPv4 address automatically.
+The board offers the host ``169.254.170.170/16``, without setting a default
+gateway or DNS server. If the host does not obtain an address, assign that
+address temporarily, with no gateway. Remove the manual setting afterwards.
+
+Run only one board with this firmware on the host at a time because the
+example uses fixed addresses.
+
+Board-control tools
+===================
+
+The server advertises two tools:
+
+* ``get_state`` takes no arguments and returns the current LED and push-button
+  bit masks as ``leds`` and ``buttons``. Bit 0 refers to LED 0 or button 0; a
+  set bit means that the LED is on or the button is pressed.
+* ``set_led`` takes the zero-based index ``led`` (0 to 3) and a Boolean ``on``.
+  It sets that LED, leaves the other LEDs unchanged, and returns the resulting
+  bit masks. Setting the same value twice leaves the board in the same state.
+
+The MCP result includes readable text and the two numeric masks in
+``structuredContent``.
+
+Connecting an AI agent
+======================
+
+On the computer connected to the board by USB, add
+``http://169.254.85.85/mcp`` to your agent's MCP server settings. Select
+**Streamable HTTP**. The agent's MCP client must support protocol revision
+``2026-07-28`` and make the connection from the USB host, even if the model
+runs in the cloud.
+
+Check that the agent discovers ``get_state`` and ``set_led``. Then ask it:
+“Turn on LED 2 and read back the board state.” LED 2 should light and bit 2
+of the reported LED mask should be set.
+
+Inspecting the tools with MCP Inspector
+=======================================
+
+The `MCP Inspector <https://github.com/modelcontextprotocol/inspector>`_ can
+list and call the board's tools without a model. With Node.js and npm
+installed on the USB host, run the following commands. This example uses
+Inspector 2.20.0 with Node.js 22.23.4; ``--protocol-era modern`` selects the
+MCP revision used by the firmware.
+
+.. code-block:: console
+
+    npx @modelcontextprotocol/inspector@2.20.0 --cli http://169.254.85.85/mcp --protocol-era modern --method tools/list --format json
+
+The list contains ``get_state`` and ``set_led`` with their input schemas.
+The ``set_led`` schema requires an integer ``led`` from 0 to 3 and a Boolean
+``on``. To turn on LED 2, then read the state:
+
+.. code-block:: console
+
+    npx @modelcontextprotocol/inspector@2.20.0 --cli http://169.254.85.85/mcp --protocol-era modern --method tools/call --tool-name set_led --tool-arg led=2 --tool-arg on=true --format json
+    npx @modelcontextprotocol/inspector@2.20.0 --cli http://169.254.85.85/mcp --protocol-era modern --method tools/call --tool-name get_state --format json
+
+The following ``get_state`` result was captured with the firmware HTTP
+handler and simulated board I/O, and is formatted here for readability.
+The masks on your board depend on which LEDs are on and buttons are pressed:
+
+.. code-block:: json
+
+    {
+      "result": {
+        "content": [{"type": "text", "text": "LED mask: 4; button mask: 2"}],
+        "structuredContent": {"leds": 4, "buttons": 2}
+      }
+    }
+
+Here bit 2 is set in the LED mask and bit 1 in the button mask. To turn LED 2
+off again, repeat the ``set_led`` command with ``--tool-arg on=false``.
+
+Client walkthrough
+==================
+
+In a separate terminal at the AN02064 repository root, create and activate a
+Python virtual environment.
+
+.. tab:: Windows
+
+    In Command Prompt:
+
+    .. code-block:: console
+
+        python -m venv .venv
+        .venv\Scripts\activate.bat
+
+.. tab:: macOS and Linux
+
+    .. code-block:: console
+
+        python3 -m venv .venv
+        source .venv/bin/activate
+
+Then install the client dependencies and run the walkthrough::
+
+    python -m pip install -r host/requirements.txt
+    python host/board_control.py
+    python host/board_control.py --led 2
+    python host/board_control.py --led 2 --off
+
+The first run discovers the server, lists the tools, and reads the board state.
+Press a push button while running it again to see the button mask change. The
+second run turns on LED 2; the read after the operation should show bit 2 set.
+The last run turns it off. For example, with no other LEDs on and no buttons
+pressed, the second run prints::
+
+    Tools: get_state, set_led
+    Board state: {'leds': 0, 'buttons': 0}
+    Board state after set_led: {'leds': 4, 'buttons': 0}
+
+Pass ``--url http://xmos-ncm.local/mcp`` to use mDNS instead of the fixed IP.
+
+Example with the OpenAI Agents SDK
+==================================
+
+Use this optional example if you want to connect the board to an agent you
+write in Python. First verify that the Python client walkthrough can reach
+the board. In the same virtual environment, install the
+`OpenAI Agents SDK <https://openai.github.io/openai-agents-python/>`_::
+
+    python -m pip install "openai-agents==0.28.0" -r host/requirements.txt
+
+Set ``OPENAI_API_KEY`` in the same terminal, replacing ``YOUR_API_KEY`` with
+your API key. See the
+`Agents SDK quickstart <https://openai.github.io/openai-agents-python/quickstart/>`_
+for account and key setup.
+
+.. tab:: Windows
+
+    In Command Prompt:
+
+    .. code-block:: console
+
+        set "OPENAI_API_KEY=YOUR_API_KEY"
+
+.. tab:: macOS and Linux
+
+    .. code-block:: console
+
+        export OPENAI_API_KEY="YOUR_API_KEY"
+
+The model runs via the OpenAI API and the Python process connects to the
+board over the local USB link. Save the following as ``board_agent.py`` in
+the ``an02064`` directory:
+
+.. code-block:: python
+
+    import asyncio
+
+    from agents import Agent, Runner
+    from agents.mcp import MCPServerStreamableHttp
+    from agents.model_settings import ModelSettings
+
+    async def main():
+        async with MCPServerStreamableHttp(
+            name="XMOS board",
+            params={"url": "http://169.254.85.85/mcp"},
+        ) as board:
+            agent = Agent(
+                name="Board controller",
+                instructions="Use the board tools and report their results.",
+                mcp_servers=[board],
+                model_settings=ModelSettings(parallel_tool_calls=False),
+            )
+            result = await Runner.run(
+                agent, "Turn on LED 2, then read the LED and button masks."
+            )
+            print(result.final_output)
+
+    asyncio.run(main())
+
+Run ``python board_agent.py``. Check that LED 2 lights and that the reported
+LED mask has bit 2 set (mask ``4`` if all other LEDs were off). To turn LED 2
+off again, run ``python host/board_control.py --led 2 --off``.
+
+**************
+Implementation
+**************
+
+The example includes the USB transport, network handling and board I/O
+under ``app_an02064/src/transport``. The CDC-NCM code passes Ethernet frames
+to the network task, which uses uIP for IPv4 and TCP and assembles complete
+HTTP requests. It calls ``httpProcess()`` in ``app_an02064/src/http.c`` to
+handle each request. The JSON-RPC handling and board tools are in
+``app_an02064/src/mcp.c``. The server parses JSON using FreeRTOS coreJSON.
+
+The server accepts one JSON-RPC message per ``POST /mcp`` with
+``Content-Type: application/json``. It checks that ``MCP-Protocol-Version``
+and ``Mcp-Method`` match the body, and checks ``Mcp-Name`` for a tool call.
+It supports ``server/discover``, ``tools/list``, ``tools/call`` and ``ping``.
+Responses use JSON; HTTP GET and DELETE on the endpoint return 405 because
+the example does not open a stream or maintain sessions.
+
+The transport caps requests and buffered responses at 1,460 bytes
+including HTTP headers. The server rejects requests carrying an ``Origin``
+header, since this example has no browser clients. It has no TLS or host
+authentication and is intended for a directly attached demo board.
+
+|newpage|
+
+.. _further_reading:
+
+***************
+Further reading
+***************
+
+* `XMOS XTC Tools Installation Guide <https://www.xmos.com/xtc-install-guide>`_
+* `XMOS XTC Tools User Guide <https://www.xmos.com/view/Tools-15-Documentation>`_
+* `xcommon-cmake documentation <https://www.xmos.com/file/xcommon-cmake-documentation/?version=latest>`_
