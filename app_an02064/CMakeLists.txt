@@ -10,7 +10,10 @@ endif()
 
 set(APP_HW_TARGET XK-EVK-XU316)
 set(APP_INCLUDES src "${TRANSPORT_SRC}" "${TRANSPORT_SRC}/eth_tcp" "${CORE_JSON_SRC}/include")
-set(APP_COMPILER_FLAGS -O3 -g -report -DUSE_XSCOPE=1 -fxscope -DNCM_UIP_BUFFERS=2)
+set(APP_COMPILER_FLAGS
+    -O3 -g -report -DUSE_XSCOPE=1 -fxscope -DNCM_UIP_BUFFERS=2
+    -DNCM_PRODUCT_ID=0x0152
+)
 
 # Build the bundled transport and board I/O with the MCP HTTP handler.
 set(APP_XC_SRCS

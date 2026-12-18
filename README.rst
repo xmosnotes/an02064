@@ -42,12 +42,12 @@ Known issues
 
 * Discovery and LED control over USB were verified on macOS with the official
   Python MCP SDK. This example has not been verified on Windows or Linux.
-* The example uses a development USB PID and fixed network addresses.
-  Connect only one board running this example at a time.
+* The example uses fixed network addresses. Connect only one board running
+  this example at a time.
 * The endpoint is intended for a directly attached USB demo. It has no TLS,
   authentication, browser clients, or SSE streams.
 * The draft pins ``lib_uip`` at commit ``cf7a315``. Update to the release
-  tag and confirm the USB PID before publishing.
+  tag before publishing.
 
 ****************
 Development repo

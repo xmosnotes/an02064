@@ -25,9 +25,10 @@ requires neither an AI model nor a host-side USB bridge.
 
 The firmware uses the USB CDC Network Control Model (CDC-NCM) class to carry
 Ethernet frames over USB. The board appears to the host as a USB Ethernet
-adapter. DHCP configures the host-side link, and the client sends Streamable
-HTTP requests to ``http://169.254.85.85/mcp``. If mDNS is available, the
-equivalent URL is ``http://xmos-ncm.local/mcp``.
+adapter with XMOS vendor ID ``0x20B1`` and product ID ``0x0152``. DHCP
+configures the host-side link, and the client sends Streamable HTTP requests
+to ``http://169.254.85.85/mcp``. If mDNS is available, the equivalent URL is
+``http://xmos-ncm.local/mcp``.
 
 .. figure:: ../img/mcp_setup.*
    :alt: A client on the USB host sends MCP requests to the board over CDC-NCM. An AI agent can also exchange prompts and tool results with a model.
